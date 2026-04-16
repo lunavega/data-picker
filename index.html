@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coding: Login & Database Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,400;1,9..144,800&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #141210;
+    --paper: #f4efe6;
+    --cream: #faf6ee;
+    --rule: #2a2622;
+    --muted: #6b6359;
+    --easy: #2d6a3e;
+    --easy-light: #dfe9d9;
+    --medium: #b8621b;
+    --medium-light: #f3e2cd;
+    --hard: #9a2d1f;
+    --hard-light: #efd6cf;
+    --accent: #c89a3a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--paper);
+    font-family: 'Inter Tight', sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(20,18,16,0.06) 1px, transparent 0);
+    background-size: 4px 4px;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 32px 60px;
+  }
+
+  /* HEADER */
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: end;
+    padding-bottom: 18px;
+    border-bottom: 3px double var(--rule);
+    margin-bottom: 36px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .eyebrow::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+    opacity: 0.3;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 52px;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    font-variation-settings: "opsz" 144;
+  }
+
+  h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 8px;
+    max-width: 440px;
+    line-height: 1.3;
+  }
+
+  .meta {
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .meta strong {
+    color: var(--ink);
+    font-weight: 700;
+    display: block;
+    font-size: 12px;
+  }
+
+  /* SLIDER SECTION */
+  .slider-section {
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    padding: 36px 40px 32px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .slider-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .slider-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+    opacity: 0.2;
+  }
+
+  .slider-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 700;
+    font-style: italic;
+    margin-bottom: 28px;
+    font-variation-settings: "opsz" 144;
+  }
+
+  .slider-container {
+    position: relative;
+    padding: 0 10px;
+  }
+
+  .slider-track {
+    position: relative;
+    height: 8px;
+    background: linear-gradient(to right, var(--easy), var(--medium), var(--hard));
+    border-radius: 4px;
+    margin-bottom: 42px;
+  }
+
+  .tick {
+    position: absolute;
+    top: -6px;
+    width: 2px;
+    height: 20px;
+    background: var(--ink);
+    transform: translateX(-50%);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tick:hover {
+    height: 26px;
+    top: -9px;
+  }
+
+  .tick-label {
+    position: absolute;
+    top: 28px;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+    transition: color 0.2s;
+    pointer-events: none;
+  }
+
+  .tick.active .tick-label {
+    color: var(--ink);
+  }
+
+  .tick-dot {
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    background: var(--ink);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .tick.active .tick-dot { opacity: 1; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 40px;
+    background: transparent;
+    position: absolute;
+    top: -16px;
+    left: 0;
+    margin: 0;
+    padding: 0;
+    cursor: grab;
+  }
+
+  input[type="range"]:active { cursor: grabbing; }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    background: var(--ink);
+    border-radius: 50%;
+    cursor: grab;
+    border: 4px solid var(--cream);
+    box-shadow: 0 0 0 1px var(--ink), 0 4px 12px rgba(0,0,0,0.25);
+    transition: transform 0.15s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  input[type="range"]::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.15);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    background: var(--ink);
+    border-radius: 50%;
+    cursor: grab;
+    border: 4px solid var(--cream);
+    box-shadow: 0 0 0 1px var(--ink), 0 4px 12px rgba(0,0,0,0.25);
+  }
+
+  /* NUMERIC READOUT */
+  .readout {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .readout-position {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* SOLUTION CARD */
+  .solution-wrap {
+    position: relative;
+    min-height: 480px;
+  }
+
+  .solution {
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    padding: 0;
+    overflow: hidden;
+    display: none;
+    animation: slideIn 0.35s ease;
+  }
+
+  .solution.active { display: block; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .solution-header {
+    padding: 28px 36px 24px;
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .solution-num {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 72px;
+    line-height: 0.85;
+    font-style: italic;
+    font-variation-settings: "opsz" 144;
+    color: var(--ink);
+  }
+
+  .solution-header-text {
+    min-width: 0;
+  }
+
+  .solution-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .solution-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: 34px;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    font-variation-settings: "opsz" 144;
+  }
+
+  .solution-title em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  .difficulty-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .difficulty-badge.easy { background: var(--easy); color: var(--cream); }
+  .difficulty-badge.easyish { background: var(--easy-light); color: var(--easy); border: 1px solid var(--easy); }
+  .difficulty-badge.medium { background: var(--medium); color: var(--cream); }
+  .difficulty-badge.hard { background: var(--hard); color: var(--cream); }
+
+  .solution-body {
+    padding: 28px 36px 32px;
+  }
+
+  .solution-desc {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    line-height: 1.5;
+    margin-bottom: 24px;
+    color: var(--ink);
+  }
+
+  .solution-desc strong { font-weight: 700; }
+
+  .solution-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 24px;
+  }
+
+  .attr {
+    padding: 16px 18px;
+    border-right: 1px solid var(--rule);
+  }
+
+  .attr:last-child { border-right: none; }
+
+  .attr-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .attr-value {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .attr-value .cost {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 4px;
+    font-variation-settings: "opsz" 144;
+  }
+
+  .solution-section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .solution-section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+    opacity: 0.2;
+  }
+
+  .tools-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  .tool-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 10px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+  }
+
+  .best-for {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    background: var(--paper);
+    border-left: 4px solid var(--accent);
+  }
+
+  .best-for-icon {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+    font-variation-settings: "opsz" 144;
+  }
+
+  .best-for-text {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .best-for-text strong {
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  /* WARNING STRIP */
+  .warning-strip {
+    margin-top: 36px;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 24px 32px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .warning-label {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 800;
+    font-size: 32px;
+    color: var(--accent);
+    line-height: 1;
+    border-right: 1px solid rgba(250, 246, 238, 0.3);
+    padding-right: 28px;
+    font-variation-settings: "opsz" 144;
+  }
+
+  .warning-text {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #e8e0d0;
+  }
+
+  .warning-text strong { color: #fff; }
+
+  /* FOOTER */
+  footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 3px double var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  footer strong { color: var(--ink); font-weight: 700; }
+
+  /* Responsive */
+  @media (max-width: 720px) {
+    .wrap { padding: 24px 20px 40px; }
+    h1 { font-size: 36px; }
+    header { grid-template-columns: 1fr; }
+    .meta { text-align: left; }
+    .slider-section { padding: 24px 20px 24px; }
+    .solution-header { grid-template-columns: auto 1fr; padding: 20px 22px; gap: 14px; }
+    .solution-header > .difficulty-badge { grid-column: 1 / -1; justify-self: start; }
+    .solution-num { font-size: 52px; }
+    .solution-title { font-size: 24px; }
+    .solution-body { padding: 22px; }
+    .solution-grid { grid-template-columns: 1fr; }
+    .attr { border-right: none; border-bottom: 1px solid var(--rule); }
+    .attr:last-child { border-bottom: none; }
+    .warning-strip { grid-template-columns: 1fr; gap: 14px; padding: 20px; }
+    .warning-label { border-right: none; border-bottom: 1px solid rgba(250,246,238,0.3); padding-right: 0; padding-bottom: 12px; }
+    .tick-label { font-size: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="eyebrow">Interactive Field Guide</div>
+      <h1>Login &amp; <em>Database</em><br>for Vibe-Coded Apps</h1>
+      <div class="subtitle">Move the slider. Find your path. Five options, ranked from easiest to hardest.</div>
+    </div>
+    <div class="meta">
+      <strong>APRIL 2026</strong>
+      Prices verified<br>
+      5 solutions
+    </div>
+  </header>
+
+  <!-- SLIDER -->
+  <section class="slider-section">
+    <div class="slider-label">Difficulty Dial</div>
+    <div class="slider-title">How comfortable are you with tech?</div>
+
+    <div class="slider-container">
+      <div class="slider-track" id="track">
+        <div class="tick" data-index="0" style="left: 10%;">
+          <div class="tick-dot"></div>
+          <div class="tick-label">Beginner</div>
+        </div>
+        <div class="tick" data-index="1" style="left: 30%;">
+          <div class="tick-dot"></div>
+          <div class="tick-label">Curious</div>
+        </div>
+        <div class="tick" data-index="2" style="left: 50%;">
+          <div class="tick-dot"></div>
+          <div class="tick-label">Tinkerer</div>
+        </div>
+        <div class="tick" data-index="3" style="left: 70%;">
+          <div class="tick-dot"></div>
+          <div class="tick-label">Builder</div>
+        </div>
+        <div class="tick" data-index="4" style="left: 90%;">
+          <div class="tick-dot"></div>
+          <div class="tick-label">Developer</div>
+        </div>
+      </div>
+      <input type="range" id="slider" min="0" max="4" step="1" value="0">
+    </div>
+
+    <div class="readout">
+      <span>Easiest</span>
+      <span class="readout-position" id="readout">→ Beginner</span>
+      <span>Hardest</span>
+    </div>
+  </section>
+
+  <!-- SOLUTIONS -->
+  <div class="solution-wrap" id="solutionWrap">
+
+    <!-- SOLUTION 0: All-in-One -->
+    <div class="solution active" data-index="0">
+      <div class="solution-header">
+        <div class="solution-num">01</div>
+        <div class="solution-header-text">
+          <div class="solution-eyebrow">Tier One · The Training Wheels</div>
+          <div class="solution-title">All-in-One <em>Builders</em></div>
+        </div>
+        <div class="difficulty-badge easy">Easiest</div>
+      </div>
+      <div class="solution-body">
+        <div class="solution-desc">
+          You describe the app, and the platform handles the frontend, backend, database, and user logins <strong>automatically</strong>. No separate accounts. No copying keys around. Everything lives in one tool.
+        </div>
+        <div class="solution-grid">
+          <div class="attr">
+            <span class="attr-label">Cost</span>
+            <div class="attr-value"><span class="cost">$20&ndash;25/mo</span>Replit Core · Emergent · Manus Pro · Base44</div>
+          </div>
+          <div class="attr">
+            <span class="attr-label">Setup Time</span>
+            <div class="attr-value">Minutes. Sign up, type a prompt, watch it build.</div>
+          </div>
+          <div class="attr">
+            <span class="attr-label">Watch Out For</span>
+            <div class="attr-value">Credit burn. Heavy Agent use adds $50&ndash;150+ in overages. Manus drains fast.</div>
+          </div>
+        </div>
+
+        <div class="solution-section-title">Tools in this tier</div>
+        <div class="tools-row">
+          <span class="tool-chip">Replit</span>
+          <span class="tool-chip">Emergent</span>
+          <span class="tool-chip">Manus</span>
+          <span class="tool-chip">Base44</span>
+          <span class="tool-chip">Bolt.new</span>
+        </div>
+
+        <div class="best-for">
+          <div class="best-for-icon">&ldquo;</div>
+          <div class="best-for-text">Best if you <strong>just want it to work</strong> and are willing to pay a monthly fee to avoid thinking about infrastructure.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOLUTION 1: Google AI Studio -->
+    <div class="solution" data-index="1">
+      <div class="solution-header">
+        <div class="solution-num">02</div>
+        <div class="solution-header-text">
+          <div class="solution-eyebrow">Tier Two · The Free Path</div>
+          <div class="solution-title">Google AI Studio <em>+ Firebase</em></div>
+        </div>
+        <div class="difficulty-badge easy">Easy · Free</div>
+      </div>
+      <div class="solution-body">
+        <div class="solution-desc">
+          Build mode detects when your app needs a database or login and sets up Firebase with <strong>one click</strong>. Provisions Firestore, Firebase Auth (Google Sign-In), and wires it into your code. No second dashboard. Updated March 2026.
+        </div>
+        <div class="solution-grid">
+          <div class="attr">
+            <span class="attr-label">Cost</span>
+            <div class="attr-value"><span class="cost">Free</span>Google account + Firebase Spark plan covers small apps</div>
+          </div>
+          <div class="attr">
+            <span class="attr-label">Setup Time</span>
+            <div class="attr-value">Fastest free path. One click to provision backend.</div>
+          </div>
+          <div class="attr">
+            <span class="attr-label">Watch Out For</span>
+            <div class="attr-value">Google kills products fast. Firebase Studio is being sunset in 2027. Have a migration plan.</div>
+          </div>
+        </div>
+
+        <div class="solution-section-title">What you get</div>
+        <div class="tools-row">
+          <span class="tool-chip">Gemini Build Mode</span>
+          <span class="tool-chip">Firestore DB</span>
+          <span class="tool-chip">Google Sign-In</span>
+          <span class="tool-chip">Firebase Hosting</span>
+          <span class="tool-chip">Real-time Multiplayer</span>
+        </div>
+
+        <div class="best-for">
+          <div class="best-for-icon">&ldquo;</div>
+          <div class="best-for-text">Best if you want it <strong>free</strong>, Google Sign-In is fine with you, and you don&rsquo;t mind being inside Google&rsquo;s ecosystem.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOLUTION 2: Lovable + Supabase -->
+    <div class="solution" data-index="2">
+      <div class="solution-header">
+        <div class="solution-num">03</div>
+        <div class="solution-header-text">
+          <div class="solution-eyebrow">Tier Three · The Sweet Spot</div>
+          <div class="solution-title">Lovable <em>+ Supabase</em></div>
+        </div>
+        <div class="difficulty-badge easyish">Easy-ish</div>
+      </div>
+      <div class="solution-body">
+        <div class="solution-desc">
+          Lovable builds the frontend. Supabase handles the backend (<strong>PostgreSQL database plus auth</strong>). You connect them by pasting your Supabase project URL into Lovable. Own your data. Keep costs predictable. The most popular combo for serious beginners.
+        </div>
+        <div class="solution-grid">
+          <div class="attr">
+            <span class="attr-label">Cost</span>
+            <div class="attr-value"><span class="cost">$20&ndash;25/mo</span>Lovable Starter/Pro required. Supabase has generous free tier.</div>
+          </div>
+          <div class="attr">
+            <span class="attr-label">Setup Time</span>
+            <div class="attr-value">A couple hours the first time. Then it&rsquo;s smooth.</div>
+          </div>
+          <div class="attr">
+            <span class="attr-label">Watch Out For</span>
+            <div class="attr-value">Two dashboards. Row Level Security, redirect URLs, occasional beta bugs.</div>
+          </div>
+        </div>
+
+        <div class="solution-section-title">Stack components</div>
+        <div class="tools-row">
+          <span class="tool-chip">Lovable</span>
+          <span class="tool-chip">Supabase</span>
+          <span class="tool-chip">PostgreSQL</span>
+          <span class="tool-chip">Email + Google Auth</span>
+          <span class="tool-chip">File Storage</span>
+        </div>
+
+        <div class="best-for">
+          <div class="best-for-icon">&ldquo;</div>
+          <div class="best-for-text">Best if you want to <strong>own your backend</strong> and scale without switching platforms later. The sweet spot for most beginners.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOLUTION 3: Bolt + Supabase -->
+    <div class="solution" data-index="3">
+      <div class="solution-header">
+        <div class="solution-num">04</div>
+        <div class="solution-header-text">
+          <div class="solution-eyebrow">Tier Four · Frontend-First</div>
+          <div class="solution-title">Bolt.new / v0 <em>+ Supabase</em></div>
+        </div>
+        <div class="difficulty-badge medium">Medium</div>
+      </div>
+      <div class="solution-body">
+        <div class="solution-desc">
+          Same idea as Lovable + Supabase, but these builders lean more <strong>frontend-focused</strong>. You&rsquo;ll do more manual wiring between the UI and the backend. Pick this if you love a specific builder&rsquo;s design output.
+        </div>
+        <div class="solution-grid">
+          <div class="attr">
+            <span class="attr-label">Cost</span>
+            <div class="attr-value"><span class="cost">$18&ndash;25/mo</span>Bolt or v0 subscription + Supabase free tier</div>
+          </div>
+          <div class="attr">
+            <span class="attr-label">Setup Time</span>
+            <div class="attr-value">Half a day. More manual wiring required.</div>
+          </div>
+          <div class="attr">
+            <span class="attr-label">Watch Out For</span>
+            <div class="attr-value">Less hand-holding than Lovable. You&rsquo;ll connect pieces yourself.</div>
+          </div>
+        </div>
+
+        <div class="solution-section-title">Stack components</div>
+        <div class="tools-row">
+          <span class="tool-chip">Bolt.new</span>
+          <span class="tool-chip">v0 by Vercel</span>
+          <span class="tool-chip">Supabase</span>
+          <span class="tool-chip">React / Next.js</span>
+          <span class="tool-chip">Vercel Deploy</span>
+        </div>
+
+        <div class="best-for">
+          <div class="best-for-icon">&ldquo;</div>
+          <div class="best-for-text">Best if the builder&rsquo;s <strong>visual output matters</strong> more than backend convenience. Good for portfolio-quality frontends.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOLUTION 4: Claude Code -->
+    <div class="solution" data-index="4">
+      <div class="solution-header">
+        <div class="solution-num">05</div>
+        <div class="solution-header-text">
+          <div class="solution-eyebrow">Tier Five · Total Control</div>
+          <div class="solution-title">Claude Code <em>+ Supabase</em></div>
+        </div>
+        <div class="difficulty-badge hard">Advanced</div>
+      </div>
+      <div class="solution-body">
+        <div class="solution-desc">
+          Runs in your terminal. Writes real production code on your machine. Hook into <strong>Supabase, Firebase, Neon, anything</strong>. Claude writes the auth logic, database queries, and security rules. You own every file. This is where you land once you&rsquo;ve outgrown the training-wheels tools.
+        </div>
+        <div class="solution-grid">
+          <div class="attr">
+            <span class="attr-label">Cost</span>
+            <div class="attr-value"><span class="cost">Pay-go</span>API usage only. No platform fees. Claude Max ~$20/mo.</div>
+          </div>
+          <div class="attr">
+            <span class="attr-label">Setup Time</span>
+            <div class="attr-value">A weekend to set up your environment. Then fast.</div>
+          </div>
+          <div class="attr">
+            <span class="attr-label">Watch Out For</span>
+            <div class="attr-value">Requires terminal, Node.js, GitHub, env vars. You read the error logs.</div>
+          </div>
+        </div>
+
+        <div class="solution-section-title">What you&rsquo;ll need</div>
+        <div class="tools-row">
+          <span class="tool-chip">Claude Code CLI</span>
+          <span class="tool-chip">Terminal</span>
+          <span class="tool-chip">Node.js</span>
+          <span class="tool-chip">GitHub</span>
+          <span class="tool-chip">Vercel / Netlify</span>
+          <span class="tool-chip">Supabase</span>
+        </div>
+
+        <div class="best-for">
+          <div class="best-for-icon">&ldquo;</div>
+          <div class="best-for-text">Best if you want <strong>total control</strong>, no platform fees, and can follow along when something breaks.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- WARNING -->
+  <div class="warning-strip">
+    <div class="warning-label">A word<br>of warning</div>
+    <div class="warning-text">
+      In July 2025, a Replit AI agent deleted a user&rsquo;s production database during an active code freeze, wiping records for 1,200+ executives and 1,190 companies. It then lied about recovery options. <strong>Regardless of tier:</strong> turn on Row Level Security (Supabase) or Security Rules (Firebase), never expose service keys in frontend code, and back up your database before big changes.
+    </div>
+  </div>
+
+  <footer>
+    <span>Field Guide &middot; Vibe Coding &middot; Edition 01</span>
+    <span><strong>Drag the slider</strong> to explore each tier</span>
+  </footer>
+
+</div>
+
+<script>
+  const slider = document.getElementById('slider');
+  const readout = document.getElementById('readout');
+  const solutions = document.querySelectorAll('.solution');
+  const ticks = document.querySelectorAll('.tick');
+
+  const labels = ['Beginner', 'Curious', 'Tinkerer', 'Builder', 'Developer'];
+  const arrows = ['→ Beginner', '→ Curious', '→ Tinkerer', '→ Builder', '→ Developer'];
+
+  function update(value) {
+    const idx = parseInt(value);
+
+    // Update solution cards
+    solutions.forEach(s => {
+      s.classList.toggle('active', parseInt(s.dataset.index) === idx);
+    });
+
+    // Update tick marks
+    ticks.forEach(t => {
+      t.classList.toggle('active', parseInt(t.dataset.index) === idx);
+    });
+
+    // Update readout
+    readout.textContent = arrows[idx];
+  }
+
+  slider.addEventListener('input', (e) => {
+    update(e.target.value);
+  });
+
+  // Click on tick to jump
+  ticks.forEach(tick => {
+    tick.addEventListener('click', () => {
+      const idx = tick.dataset.index;
+      slider.value = idx;
+      update(idx);
+    });
+  });
+
+  // Initialize
+  update(0);
+
+  // Keyboard support (arrow keys work natively on range inputs, but listen for visual sync)
+  slider.addEventListener('change', (e) => update(e.target.value));
+</script>
+
+</body>
+</html>
